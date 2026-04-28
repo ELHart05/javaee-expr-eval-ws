@@ -141,4 +141,6 @@ WebContent/
   WEB-INF/
     web.xml
     sun-jaxws.xml
+db/                    # Screenshots of the GDBC Connection config form the glassfish panel
+tests/                        # Optional: screenshots to use in demo for EJBs and OCR 
 ```
