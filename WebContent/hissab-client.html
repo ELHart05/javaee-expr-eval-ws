@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HISSAB - Calculateur d'Expressions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e7;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f8fafc;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .section:hover {
+            border-color: rgba(96, 165, 250, 0.5);
+            box-shadow: 0 8px 32px rgba(96, 165, 250, 0.1);
+        }
+        
+        .section h2 {
+            color: #f1f5f9;
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            border-radius: 2px;
+        }
+
+        .section-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .input-area {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .preview-area {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 12px;
+            color: #f1f5f9;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+        }
+        
+        input[type="text"]:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        input[type="file"] {
+            cursor: pointer;
+            color: #cbd5e1;
+        }
+
+        input[type="file"]::-webkit-file-upload-button {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 1rem;
+            font-weight: 500;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-height: 300px;
+            border: 2px dashed rgba(71, 85, 105, 0.5);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.3);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .image-preview.has-image {
+            border-style: solid;
+            border-color: rgba(96, 165, 250, 0.5);
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .image-placeholder {
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .image-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e40af, #7c3aed);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(96, 165, 250, 0.3);
+            background: linear-gradient(135deg, #2563eb, #8b5cf6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            background: rgba(6, 78, 59, 0.3);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #dcfce7;
+        }
+        
+        .error {
+            background: rgba(127, 29, 29, 0.3);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+        }
+        
+        .historique {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .historique::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .historique::-webkit-scrollbar-track {
+            background: rgba(71, 85, 105, 0.2);
+            border-radius: 3px;
+        }
+
+        .historique::-webkit-scrollbar-thumb {
+            background: rgba(96, 165, 250, 0.5);
+            border-radius: 3px;
+        }
+        
+        .historique-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.875rem;
+            color: #cbd5e1;
+            transition: background-color 0.2s ease;
+        }
+
+        .historique-item:hover {
+            background: rgba(71, 85, 105, 0.1);
+        }
+        
+        .historique-item:last-child {
+            border-bottom: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            margin-top: 2rem;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(96, 165, 250, 0.2);
+            border-top: 3px solid #60a5fa;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .primary-button {
+            background: linear-gradient(135deg, #059669, #0d9488);
+        }
+
+        .primary-button:hover {
+            background: linear-gradient(135deg, #047857, #0f766e);
+        }
+
+        .secondary-button {
+            background: linear-gradient(135deg, #374151, #4b5563);
+        }
+
+        .secondary-button:hover {
+            background: linear-gradient(135deg, #4b5563, #6b7280);
+        }
+
+        .cr {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+            margin-top: 3rem;
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 12px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .section {
+                padding: 1.5rem;
+            }
+
+            .section-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .input-area, .preview-area {
+                min-width: unset;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HISSAB System</h1>
+        <div class="cr">
+            <p>ALLAOUA/BOUBENIA SQ1 24/25</p>
+        </div>
+        
+        <div class="grid">
+            <!-- Section Calcul par Expression -->
+            <div class="section">
+                <h2>Calcul par Expression</h2>
+                <div class="section-content">
+                    <div class="input-area">
+                        <input type="text" id="expression" placeholder="Entrez votre expression (ex: 2+3*4)" />
+                        <div class="button-group">
+                            <button class="primary-button" onclick="calculerExpression()">Calculer</button>
+                            <button class="secondary-button" onclick="validerExpression()">Valider</button>
+                        </div>
+                        <div class="help-text">
+                            Exemples: 2+3*4, (5+3)/2, sqrt(16), sin(30), pi*2, log(100)
+                        </div>
+                    </div>
+                </div>
+                <div id="resultExpression"></div>
+            </div>
+            
+            <!-- Section Calcul par Image -->
+            <div class="section">
+                <h2>Calcul par Image</h2>
+                <div class="section-content">
+                    <div class="input-area">
+                        <input type="file" id="imageFile" accept="image/*" onchange="previewImage()" />
+                        <div class="button-group">
+                            <button class="primary-button" onclick="calculerImage()">Analyser Image</button>
+                            <button class="secondary-button" onclick="clearImage()">Effacer</button>
+                        </div>
+                        <div class="help-text">
+                            Sélectionnez une image contenant une expression mathématique
+                        </div>
+                        <div id="resultImage"></div>
+                    </div>
+                    <div class="preview-area">
+                        <div id="imagePreview" class="image-preview">
+                            <div class="image-placeholder">
+                                <span style="font-size: 3rem;">📷</span>
+                                <p>Aperçu de l'image</p>
+                                <p>Sélectionnez une image pour la voir ici</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section Historique -->
+            <div class="section">
+                <h2>Historique des Calculs</h2>
+                <div class="section-content">
+                    <div class="input-area">
+                        <div class="button-group">
+                            <button class="secondary-button" onclick="chargerHistorique(-1)">Charger Historique</button>
+                            <button class="secondary-button" onclick="chargerHistorique(5)">5 Derniers</button>
+                            <button class="secondary-button" onclick="chargerHistorique(10)">10 Derniers</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="historique" class="historique"></div>
+            </div>
+        </div>
+        
+        <!-- Loading indicator -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Traitement en cours...</p>
+        </div>
+    </div>
+
+    <script>
+        // Configuration du service SOAP
+        const SOAP_URL = 'http://localhost:7777/HissabProject/services/hissab';
+        
+        // Image preview
+        function previewImage() {
+            const fileInput = document.getElementById('imageFile');
+            const previewDiv = document.getElementById('imagePreview');
+            const file = fileInput.files[0];
+            
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewDiv.innerHTML = `<img src="${e.target.result}" alt="Image preview" />`;
+                    previewDiv.classList.add('has-image');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                clearImagePreview();
+            }
+        }
+        
+        function clearImage() {
+            document.getElementById('imageFile').value = '';
+            clearImagePreview();
+            document.getElementById('resultImage').innerHTML = '';
+        }
+        
+        function clearImagePreview() {
+            const previewDiv = document.getElementById('imagePreview');
+            previewDiv.innerHTML = `
+                <div class="image-placeholder">
+                    <span style="font-size: 3rem;">📷</span>
+                    <p>Aperçu de l'image</p>
+                    <p>Sélectionnez une image pour la voir ici</p>
+                </div>
+            `;
+            previewDiv.classList.remove('has-image');
+        }
+        
+        function createSoapEnvelope(method, params) {
+            let envelope = `<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" 
+               xmlns:tns="http://services.hissab.com/">
+    <soap:Header/>
+    <soap:Body>
+        <tns:${method}>`;
+            
+            for (let param in params) {
+                if (params[param] !== null && params[param] !== undefined) {
+                    envelope += `
+            <${param}>${escapeXml(params[param])}</${param}>`;
+                }
+            }
+            
+            envelope += `
+        </tns:${method}>
+    </soap:Body>
+</soap:Envelope>`;
+            
+            return envelope;
+        }
+        
+        // Gerer non-string values
+        function escapeXml(unsafe) {
+            const str = String(unsafe);
+            return str.replace(/[<>&'"]/g, function (c) {
+                switch (c) {
+                    case '<': return '&lt;';
+                    case '>': return '&gt;';
+                    case '&': return '&amp;';
+                    case '\'': return '&apos;';
+                    case '"': return '&quot;';
+                    default: return c;
+                }
+            });
+        }
+        
+        async function callSoapService(method, params) {
+            showLoading(true);
+            
+            try {
+                const envelope = createSoapEnvelope(method, params);
+                
+                const response = await fetch(SOAP_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/xml; charset=utf-8',
+                        'SOAPAction': ''
+                    },
+                    body: envelope
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status} - ${response.statusText}`);
+                }
+                
+                const xmlText = await response.text();
+                
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+                
+                const faultElement = xmlDoc.getElementsByTagName('soap:Fault')[0] || 
+                                    xmlDoc.getElementsByTagName('S:Fault')[0];
+                
+                if (faultElement) {
+                    const faultString = faultElement.getElementsByTagName('faultstring')[0] ||
+                                       faultElement.getElementsByTagName('soap:faultstring')[0];
+                    throw new Error(faultString ? faultString.textContent : 'SOAP Fault occurred');
+                }
+                
+                const responseElement = 
+                    xmlDoc.getElementsByTagName(`tns:${method}Response`)[0] ||
+                    xmlDoc.getElementsByTagName(`ns2:${method}Response`)[0] ||
+                    xmlDoc.getElementsByTagName(`${method}Response`)[0];
+                
+                if (responseElement) {
+                    const returnElement = responseElement.getElementsByTagName('return')[0];
+                    return returnElement ? returnElement.textContent : responseElement.textContent;
+                } else {
+                    const returnElements = xmlDoc.getElementsByTagName('return');
+                    if (returnElements.length > 0) {
+                        return returnElements[0].textContent;
+                    }
+                    throw new Error('Réponse invalide du service - no return element found');
+                }
+                
+            } catch (error) {
+                console.error('Erreur SOAP:', error);
+                throw error;
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Validation function
+        async function validerExpression() {
+            const expression = document.getElementById('expression').value.trim();
+            
+            if (!expression) {
+                showResult('resultExpression', 'Veuillez entrer une expression', true);
+                return;
+            }
+            
+            try {
+                const result = await callSoapService('validerExpression', {
+                    expression: expression
+                });
+                
+                const isValid = result === 'true';
+                showResult('resultExpression', 
+                    `Expression "${expression}" est ${isValid ? 'valide' : 'invalide'}`,
+                    !isValid);
+                    
+            } catch (error) {
+                showResult('resultExpression', `Erreur de validation: ${error.message}`, true);
+            }
+        }
+        
+        // Fonction pour calculer une expression
+        async function calculerExpression() {
+            const expression = document.getElementById('expression').value.trim();
+            
+            if (!expression) {
+                showResult('resultExpression', 'Veuillez entrer une expression', true);
+                return;
+            }
+            
+            try {
+                const result = await callSoapService('calculerExpression', {
+                    expression: expression
+                });
+                
+                if (result.startsWith('ERREUR:')) {
+                    showResult('resultExpression', result, true);
+                } else {
+                    showResult('resultExpression', `${expression} = ${result}`);
+                }
+                
+            } catch (error) {
+                showResult('resultExpression', `Erreur: ${error.message}`, true);
+            }
+        }
+        
+        // Fonction pour calculer à partir d'une image
+        async function calculerImage() {
+            const fileInput = document.getElementById('imageFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('resultImage', 'Veuillez sélectionner une image', true);
+                return;
+            }
+            
+            if (!file.type.startsWith('image/')) {
+                showResult('resultImage', 'Veuillez sélectionner un fichier image valide', true);
+                return;
+            }
+            
+            try {
+                const base64 = await fileToBase64(file);
+                const base64Data = base64.split(',')[1]; // Enlever le préfixe data:image/...
+                
+                const result = await callSoapService('calculerExpressionImage', {
+                    imageBase64: base64Data
+                });
+                
+                if (result.startsWith('ERREUR:')) {
+                    showResult('resultImage', result, true);
+                } else {
+                    showResult('resultImage', `Résultat de l'image: ${result}`);
+                }
+                
+            } catch (error) {
+                showResult('resultImage', `Erreur: ${error.message}`, true);
+            }
+        }
+        
+        // Fonction pour charger l'historique
+        async function chargerHistorique(limit = 10) {
+            try {
+                const result = await callSoapService('obtenirHistorique', {
+                    limit: limit
+                });
+                
+                const historiqueDiv = document.getElementById('historique');
+                
+                if (result.includes('ERREUR:')) {
+                    historiqueDiv.innerHTML = `<div class="error">${result}</div>`;
+                    return;
+                }
+                
+                const items = result.split('\n').filter(item => item.trim());
+                
+                if (items.length === 0) {
+                    historiqueDiv.innerHTML = '<p>Aucun historique disponible</p>';
+                } else {
+                    let html = '';
+                    items.forEach(item => {
+                        html += `<div class="historique-item">${escapeHtml(item)}</div>`;
+                    });
+                    historiqueDiv.innerHTML = html;
+                }
+                
+            } catch (error) {
+                document.getElementById('historique').innerHTML = 
+                    `<div class="error">Erreur: ${error.message}</div>`;
+            }
+        }
+
+        function showResult(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = `result ${isError ? 'error' : ''}`;
+            element.innerHTML = escapeHtml(message);
+        }
+        
+        function showLoading(show) {
+            const loadingDiv = document.getElementById('loading');
+            loadingDiv.style.display = show ? 'block' : 'none';
+        }
+        
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+        
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        document.getElementById('expression').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculerExpression();
+            }
+        });
+    </script>
+</body>
+</html>

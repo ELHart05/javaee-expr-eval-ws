@@ -1,0 +1,20 @@
+# Build outputs
+target/
+build/
+*.class
+*.war
+*.ear
+*.jar
+
+# Eclipse IDE
+.classpath
+.project
+.settings/
+.metadata/
+
+# Maven
+.mvn/
+
+# OS
+.DS_Store
+Thumbs.db

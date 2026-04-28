@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.1" xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence 
+                                 http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
+    
+    <persistence-unit name="HissabPU" transaction-type="JTA">
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        
+        <!-- Use JTA data source for container-managed transactions -->
+        <jta-data-source>jdbc/HissabDS</jta-data-source>
+        
+        <class>com.hissab.entities.CalculTrace</class>
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+        
+        <properties>
+            <!-- SCHEMA GENERATION -->
+            <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
+            <property name="eclipselink.ddl-generation.output-mode" value="database"/>
+            
+            <!-- LOGGING FOR DEBUGGING -->
+            <property name="eclipselink.logging.level" value="INFO"/>
+            <property name="eclipselink.logging.level.sql" value="FINE"/>
+            <property name="eclipselink.logging.parameters" value="true"/>
+            
+            <!-- TABLE NAMING STRATEGY -->
+            <property name="eclipselink.jpa.naming.strategy" value="org.eclipse.persistence.jpa.jpql.parser.DefaultEclipseLinkJPQLGrammar"/>
+            
+            <!-- PERFORMANCE SETTINGS -->
+            <property name="eclipselink.cache.shared.default" value="false"/>
+            <property name="eclipselink.flush-clear.cache" value="DropInvalidate"/>
+        </properties>
+    </persistence-unit>
+    
+    <!-- Alternative persistence unit for RESOURCE_LOCAL if needed -->
+    <persistence-unit name="HissabPU-Local" transaction-type="RESOURCE_LOCAL">
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        
+        <class>com.hissab.entities.CalculTrace</class>
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+        
+        <properties>
+            <!-- DIRECT DATABASE CONNECTION - MYSQL CONFIGURATION -->
+            <property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+			<property name="javax.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/hissab_db"/>
+            <property name="javax.persistence.jdbc.user" value="root"/>
+            <!-- Set DB_PASSWORD environment variable before deployment -->
+            <property name="javax.persistence.jdbc.password" value="${DB_PASSWORD}"/>
+            <property name="eclipselink.target-database" value="MySQL"/>
+            
+            <!-- SCHEMA GENERATION -->
+            <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
+            <property name="eclipselink.ddl-generation.output-mode" value="database"/>
+            
+            <!-- LOGGING FOR DEBUGGING -->
+            <property name="eclipselink.logging.level" value="INFO"/>
+            <property name="eclipselink.logging.level.sql" value="FINE"/>
+            <property name="eclipselink.logging.parameters" value="true"/>
+            
+            <!-- CONNECTION POOL SETTINGS -->
+            <property name="eclipselink.connection-pool.default.initial" value="1"/>
+            <property name="eclipselink.connection-pool.default.min" value="1"/>
+            <property name="eclipselink.connection-pool.default.max" value="5"/>
+            
+            <!-- PERFORMANCE SETTINGS -->
+            <property name="eclipselink.cache.shared.default" value="false"/>
+            <property name="eclipselink.flush-clear.cache" value="DropInvalidate"/>
+        </properties>
+    </persistence-unit>
+</persistence>
